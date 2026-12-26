@@ -1,4 +1,5 @@
 import AppKit
+import VirtualScreenCore
 
 /// Asks once whether to start at login; apps must not add a login item without consent.
 @MainActor

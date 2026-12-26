@@ -19,13 +19,15 @@ it (Guideline 2.5.1, private API). Design: `docs/superpowers/specs/`.
 
 - `project.yml` — XcodeGen spec. Run `xcodegen generate` after changing it or adding files; the
   `.xcodeproj` is generated and not committed.
-- `App/` — the app target (AppKit, no SwiftUI): `DisplayController` owns the display,
-  `StatusMenu` builds the menu on every open, `AppSettings` wraps UserDefaults (its keys are the
-  documented SSH recovery interface — keep them stable), `LoginItem` wraps `SMAppService.mainApp`.
+- `App/` — the app target (AppKit, no SwiftUI): `StatusMenu` builds the menu on every open,
+  `LoginItem` wraps `SMAppService.mainApp`.
 - `App/AppIcon.icon` — Icon Composer document (SVG layers + `icon.json`); actool compiles it.
 - `App/Localizable.xcstrings` — every user-facing string, in `en`, `ja`, `zh-Hans`.
 - `Packages/VirtualScreenCore` — local package: private API header (`CGVirtualDisplayPrivate`),
-  resolutions, `ModePlan`, `DisplaySelection`, `VirtualDisplay`, `DisplayConfigurator`. Unit tested.
+  resolutions, `ModePlan`, `DisplaySelection`, `VirtualDisplay`, `DisplayConfigurator`,
+  `DisplayController` (owns the display) and `AppSettings` (wraps UserDefaults; its keys are the
+  documented SSH recovery interface — keep them stable). `DisplayController` reaches the system
+  only through `DisplayBackend`, so its tests use a fake and never change real displays.
 - `AppStore/` — kept from the rejected App Store submission: listing text per language
   (`metadata/`), screenshots (`screenshots/`, regenerate with
   `swift AppStore/screenshots/compose.swift` from window-only captures in `raw/`), export options,

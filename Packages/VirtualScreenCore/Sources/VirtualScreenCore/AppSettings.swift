@@ -1,10 +1,9 @@
 import Foundation
-import VirtualScreenCore
 
 /// Persists the user's choices. The keys are also the SSH recovery interface documented in
 /// the README (`defaults write ... isEnabled -bool false`), so keep them stable.
 @MainActor
-final class AppSettings {
+public final class AppSettings {
     private enum Key {
         static let isEnabled = "isEnabled"
         static let resolution = "resolution"
@@ -14,7 +13,7 @@ final class AppSettings {
 
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
             Key.isEnabled: true,
@@ -23,12 +22,12 @@ final class AppSettings {
         ])
     }
 
-    var isEnabled: Bool {
+    public var isEnabled: Bool {
         get { defaults.bool(forKey: Key.isEnabled) }
         set { defaults.set(newValue, forKey: Key.isEnabled) }
     }
 
-    var selection: DisplaySelection {
+    public var selection: DisplaySelection {
         get {
             DisplaySelection(
                 storedResolution: defaults.string(forKey: Key.resolution),
@@ -41,7 +40,7 @@ final class AppSettings {
         }
     }
 
-    var didAskAboutLoginItem: Bool {
+    public var didAskAboutLoginItem: Bool {
         get { defaults.bool(forKey: Key.didAskAboutLoginItem) }
         set { defaults.set(newValue, forKey: Key.didAskAboutLoginItem) }
     }

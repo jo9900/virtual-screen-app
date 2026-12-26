@@ -44,8 +44,12 @@ public enum DisplayConfigurator {
         try configure { config in
             for display in displays {
                 let origin = CGDisplayBounds(display).origin
-                CGConfigureDisplayOrigin(config, display, Int32(origin.x - offset.x), Int32(origin.y - offset.y))
+                let error = CGConfigureDisplayOrigin(
+                    config, display, Int32(origin.x - offset.x), Int32(origin.y - offset.y)
+                )
+                guard error == .success else { return error }
             }
+            return .success
         }
     }
 
@@ -69,11 +73,15 @@ public enum DisplayConfigurator {
             && mode.pixelHeight == plan.targetPixels.height
     }
 
-    private static func configure(_ changes: (CGDisplayConfigRef?) -> Void) throws(DisplayConfigurationError) {
+    private static func configure(_ changes: (CGDisplayConfigRef?) -> CGError) throws(DisplayConfigurationError) {
         var config: CGDisplayConfigRef?
         let beginError = CGBeginDisplayConfiguration(&config)
         guard beginError == .success else { throw .configurationFailed(beginError) }
-        changes(config)
+        let changeError = changes(config)
+        guard changeError == .success else {
+            CGCancelDisplayConfiguration(config)
+            throw .configurationFailed(changeError)
+        }
         let completeError = CGCompleteDisplayConfiguration(config, .forSession)
         guard completeError == .success else { throw .configurationFailed(completeError) }
     }
