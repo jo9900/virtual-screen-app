@@ -1,4 +1,5 @@
 import AppKit
+import VirtualScreenCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
