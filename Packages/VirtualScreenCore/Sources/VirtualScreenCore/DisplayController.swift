@@ -67,6 +67,7 @@ public final class DisplayController {
             try backend.activateMode(on: id, plan: selection.plan)
         } catch {
             logger.error("Switching mode failed: \(String(describing: error), privacy: .public)")
+            if let current = backend.currentSelection(of: id) { settings.selection = current }
         }
         onChange?()
     }
@@ -109,18 +110,23 @@ public final class DisplayController {
                 status = .failed
                 return
             }
-            configure(id, plan: plan)
+            configure(id)
             status = .on(id)
         }
     }
 
-    private func configure(_ id: CGDirectDisplayID, plan: ModePlan) {
+    /// If a step fails, the display still works in whatever mode or position macOS chose.
+    private func configure(_ id: CGDirectDisplayID) {
         do {
-            try backend.activateMode(on: id, plan: plan)
+            // The selection may have changed since the display was created.
+            try backend.activateMode(on: id, plan: settings.selection.plan)
+        } catch {
+            logger.error("Setting the mode of display \(id) failed: \(String(describing: error), privacy: .public)")
+        }
+        do {
             try backend.makeMain(id)
         } catch {
-            // The display still works in whatever mode and position macOS chose.
-            logger.error("Configuring display \(id) failed: \(String(describing: error), privacy: .public)")
+            logger.error("Making display \(id) the main display failed: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -143,8 +149,9 @@ public final class DisplayController {
         status = .starting
         recreateTask = Task {
             try? await Task.sleep(for: recreateDelay)
-            guard !Task.isCancelled, settings.isEnabled else { return }
-            start()
+            guard !Task.isCancelled else { return }
+            // The saved flag can be edited outside the app while the display is gone.
+            if settings.isEnabled { start() } else { stop() }
         }
     }
 }
